@@ -9,6 +9,14 @@ import {
 
 const STATUS_KEY = "sticky-model";
 
+/** Status text for a stored ref: the thinking level joins the bar when present. */
+function stickyStatusText(ref: StickyModelRef): string {
+  const model = `sticky: ${ref.provider}/${ref.model}`;
+  return ref.thinkingLevel === undefined
+    ? model
+    : `${model} (thinking: ${ref.thinkingLevel})`;
+}
+
 export default function (pi: ExtensionAPI) {
   let activeSessionKey = "__default__";
   const sessionKey = (ctx: { sessionManager?: { getSessionFile(): string | undefined } }) =>
@@ -28,7 +36,7 @@ export default function (pi: ExtensionAPI) {
     };
     setStickyModel(ref, sessionKey(ctx));
     if (ctx.hasUI) {
-      ctx.ui.setStatus(STATUS_KEY, `sticky: ${ref.provider}/${ref.model}`);
+      ctx.ui.setStatus(STATUS_KEY, stickyStatusText(ref));
     }
   });
 
@@ -37,14 +45,15 @@ export default function (pi: ExtensionAPI) {
   pi.on("thinking_level_select", async (event, ctx) => {
     activeSessionKey = sessionKey(ctx);
     if (!ctx.model) return;
-    setStickyModel(
-      {
-        provider: ctx.model.provider,
-        model: ctx.model.id,
-        thinkingLevel: event.level,
-      },
-      sessionKey(ctx),
-    );
+    const ref: StickyModelRef = {
+      provider: ctx.model.provider,
+      model: ctx.model.id,
+      thinkingLevel: event.level,
+    };
+    setStickyModel(ref, sessionKey(ctx));
+    if (ctx.hasUI) {
+      ctx.ui.setStatus(STATUS_KEY, stickyStatusText(ref));
+    }
   });
 
   // Restore sticky model on session transitions
@@ -86,7 +95,7 @@ export default function (pi: ExtensionAPI) {
     }
     if (ctx.hasUI) {
       if (restored) {
-        ctx.ui.setStatus(STATUS_KEY, `sticky: ${sticky.provider}/${sticky.model}`);
+        ctx.ui.setStatus(STATUS_KEY, stickyStatusText(sticky));
         ctx.ui.notify(
           `Restored sticky model: ${sticky.provider}/${sticky.model}`,
           "info",

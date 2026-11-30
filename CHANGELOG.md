@@ -106,3 +106,6 @@ This project follows semantic versioning.
   - Model resets to `settings.json` default on Ctrl+C / process exit
 ## Unreleased
 
+### Changed
+
+- Show the sticky thinking level in the status bar: `sticky: <provider>/<model> (thinking: <level>)` whenever the stored ref carries one, refreshed by `model_select`, `thinking_level_select`, and the successful `session_start` restore. A ref without a thinking level keeps the model-only text.
