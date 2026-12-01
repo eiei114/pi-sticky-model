@@ -44,7 +44,10 @@ test("model_select stores provider/model and updates status", async () => {
     model: "gemini-2.5-pro",
     thinkingLevel: "medium",
   });
-  assert.equal(status.get("sticky-model"), "sticky: google/gemini-2.5-pro");
+  assert.equal(
+    status.get("sticky-model"),
+    "sticky: google/gemini-2.5-pro (thinking: medium)",
+  );
 });
 
 test("model_select skips sticky update when source is restore", async () => {
@@ -77,7 +80,7 @@ test("model_select skips sticky update when source is restore", async () => {
 test("thinking_level_select stores the active model and thinking level", async () => {
   const createExtension = await loadExtension();
   const { api, emit } = createMockAPI();
-  const { ui } = createMockUI();
+  const { ui, status } = createMockUI();
   const model = makeModel("openai", "gpt-5.4");
   const ctx = createMockContext({
     ui,
@@ -97,6 +100,69 @@ test("thinking_level_select stores the active model and thinking level", async (
     model: "gpt-5.4",
     thinkingLevel: "high",
   });
+  assert.equal(
+    status.get("sticky-model"),
+    "sticky: openai/gpt-5.4 (thinking: high)",
+  );
+});
+
+test("a thinking-only change refreshes the status text without a model change", async () => {
+  const createExtension = await loadExtension();
+  const { api, emit } = createMockAPI({ thinkingLevel: "medium" });
+  const { ui, status } = createMockUI();
+  const model = makeModel("openai", "gpt-5.4");
+  const ctx = createMockContext({
+    ui,
+    model,
+    modelRegistry: createMockModelRegistry([model]),
+  });
+
+  createExtension(api);
+  assert.equal(status.get("sticky-model"), undefined);
+
+  await emit(
+    "thinking_level_select",
+    { type: "thinking_level_select", level: "high", previousLevel: "medium" },
+    ctx,
+  );
+
+  assert.deepEqual(getStickyModel(), {
+    provider: model.provider,
+    model: model.id,
+    thinkingLevel: "high",
+  });
+  assert.equal(
+    status.get("sticky-model"),
+    "sticky: openai/gpt-5.4 (thinking: high)",
+  );
+});
+
+test("thinking_level_select skips UI updates when hasUI is false", async () => {
+  const createExtension = await loadExtension();
+  const { api, emit } = createMockAPI();
+  const { ui, status } = createMockUI();
+  status.set("sticky-model", priorStatus);
+  const model = makeModel("openai", "gpt-5.4");
+  const ctx = createMockContext({
+    ui,
+    model,
+    modelRegistry: createMockModelRegistry([model]),
+  });
+  ctx.hasUI = false;
+
+  createExtension(api);
+  await emit(
+    "thinking_level_select",
+    { type: "thinking_level_select", level: "high", previousLevel: "medium" },
+    ctx,
+  );
+
+  assert.deepEqual(getStickyModel(), {
+    provider: model.provider,
+    model: model.id,
+    thinkingLevel: "high",
+  });
+  assert.equal(status.get("sticky-model"), priorStatus);
 });
 
 test("a fork restores the model and thinking level captured by a thinking-only change", async () => {
@@ -321,7 +387,10 @@ test("session_start restores the current model on reload", async () => {
 
   assert.deepEqual(setModelCalls, [model]);
   assert.deepEqual(setThinkingLevelCalls, ["high"]);
-  assert.equal(status.get("sticky-model"), "sticky: google/gemini-2.5-pro");
+  assert.equal(
+    status.get("sticky-model"),
+    "sticky: google/gemini-2.5-pro (thinking: high)",
+  );
   assert.equal(
     notifications.some((n) => n.message === "Restored sticky model: google/gemini-2.5-pro"),
     true,
@@ -566,7 +635,10 @@ test("session_start warns and retries when pi.setModel rejects", async () => {
   assert.deepEqual(setModelCalls, [registryModel, registryModel]);
   assert.deepEqual(setThinkingLevelCalls, ["high"]);
   assert.deepEqual(getStickyModel(), sticky);
-  assert.equal(status.get("sticky-model"), "sticky: google/gemini-2.5-pro");
+  assert.equal(
+    status.get("sticky-model"),
+    "sticky: google/gemini-2.5-pro (thinking: high)",
+  );
   assert.equal(
     notifications.some(
       (notification) =>
