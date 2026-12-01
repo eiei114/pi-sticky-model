@@ -1,6 +1,6 @@
 # Maintenance health check (2026-W45)
 
-Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.5.2.
+Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.6.0.
 
 ## Package completeness (pi-extension-template policy)
 
@@ -22,7 +22,7 @@ Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.5.2.
 | Check | Status | Notes |
 |-------|--------|-------|
 | `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24, `setup-bun`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 76 unit tests + actual Pi SDK 1.5.2 smoke (5/5) + `pack:check` pass |
+| Local `npm run ci` | ✅ | typecheck + 76 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -61,7 +61,7 @@ Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.5.2.
 
 ## Behavioral change policy
 
-This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.5.2. The extension uses no APIs affected by the 1.5.2 migration notes, and the actual Pi host smoke verifies its session lifecycle behavior.
+This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.6.0. The 1.6.0 breaking change (`Component.render()` returning `readonly string[]`) does not apply: the extension registers no custom TUI component and only uses `ctx.ui.setStatus`/`ctx.ui.notify`, and the actual Pi host smoke verifies its session lifecycle behavior.
 
 ## Resolved follow-ups (since W32)
 
