@@ -47,6 +47,31 @@ test("smoke report contract derives SDK versions from package manifest pins", ()
   assert.throws(() => sdkVersionsFromManifest({ devDependencies: {} }), /Missing exact Pi SDK devDependency pin/);
 });
 
+test("committed smoke report matches the manifest contract and records only passing cases", async () => {
+  const committedReport = JSON.parse(
+    await readFile(new URL("../docs/verification/pi-sdk-smoke.json", import.meta.url), "utf8"),
+  );
+  const assertReportContract = (report) => {
+    assert.equal(report.verification_contract, VERIFICATION_CONTRACT);
+    assert.deepEqual(report.sdk_versions, sdkVersionsFromManifest(packageManifest));
+    assert.equal(report.unhandled_errors, 0);
+    assert.equal(report.extension_load_errors, 0);
+    assert.ok(report.cases.length > 0, "committed report must contain smoke cases");
+    for (const smokeCase of report.cases) {
+      assert.equal(smokeCase.passed, true, `smoke case ${smokeCase.name} must pass`);
+    }
+  };
+  assertReportContract(committedReport);
+
+  const driftedVersions = structuredClone(committedReport);
+  driftedVersions.sdk_versions[SDK_PACKAGE_NAMES[0]] = "0.0.0-drift";
+  assert.throws(() => assertReportContract(driftedVersions), /Expected values to be strictly deep-equal/);
+
+  const failedCase = structuredClone(committedReport);
+  failedCase.cases[0].passed = false;
+  assert.throws(() => assertReportContract(failedCase), /must pass/);
+});
+
 test("JSON line parser keeps valid RPC responses and ignores non-JSON output", () => {
   assert.deepEqual(parseJsonLines('noise\n{"type":"response","success":true}\n'), [
     { type: "response", success: true },
