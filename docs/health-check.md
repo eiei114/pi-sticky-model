@@ -21,8 +21,8 @@ Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.6.0.
 
 | Check | Status | Notes |
 |-------|--------|-------|
-| `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24, `setup-bun`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 77 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
+| `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24 with `cache: npm`, `npm ci` + `npm run ci` |
+| Local `npm run ci` | ✅ | typecheck + 80 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -44,7 +44,8 @@ Compatibility verification for `pi-sticky-model@0.4.13` with Pi SDK 1.6.0.
 | `tests/sticky-model.test.mjs` | 21 | `set/get/clear`, per-session isolation/copy (including inherited and non-enumerable refs), and corrupt or rebuilt `globalThis` state guards |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 9 | Positive and deliberately missing RPC response assertions, temporary report storage, path redaction, and committed-report manifest-drift guard |
 | `tests/release-protection.test.mjs` | 4 | Manual-only auto-release trigger, default-off authorization gates, and stable-tag baseline selection |
-| **Total** | **77** | **77 pass, 0 fail** |
+| `tests/ci-workflow.test.mjs` | 3 | CI installs no toolchain the package scripts do not invoke, `npm run ci` stays the entry point, and the Node major matches this document |
+| **Total** | **80** | **80 pass, 0 fail** |
 
 ### Coverage gaps (non-trivial)
 
