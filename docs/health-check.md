@@ -1,6 +1,6 @@
 # Maintenance health check (2026-W45)
 
-Compatibility verification for `pi-sticky-model@0.4.14` with Pi SDK 1.6.0.
+Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
 
 ## Package completeness (pi-extension-template policy)
 
@@ -10,7 +10,7 @@ Compatibility verification for `pi-sticky-model@0.4.14` with Pi SDK 1.6.0.
 | `CODE_OF_CONDUCT.md` | ✅ | Contributor Covenant reference |
 | `CONTRIBUTING.md` | ✅ | Dev flow, `npm run ci`, release notes |
 | `LICENSE` | ✅ | MIT |
-| `CHANGELOG.md` | ✅ | Entries through 0.4.14 |
+| `CHANGELOG.md` | ✅ | Entries through 0.4.15 |
 | README badges | ✅ | Discord, CI, Publish, npm version/downloads, License, Pi package, Trusted Publishing |
 | `docs/release.md` | ✅ | Trusted Publishing + explicitly authorized manual release documented |
 | `package.json` `files` | ✅ | `extensions/`, `lib/`, README, LICENSE, CHANGELOG only |
@@ -22,7 +22,7 @@ Compatibility verification for `pi-sticky-model@0.4.14` with Pi SDK 1.6.0.
 | Check | Status | Notes |
 |-------|--------|-------|
 | `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24 with `cache: npm`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 81 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
+| Local `npm run ci` | ✅ | typecheck + 85 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -33,7 +33,7 @@ Compatibility verification for `pi-sticky-model@0.4.14` with Pi SDK 1.6.0.
 | `.github/workflows/publish.yml` | ✅ | `id-token: write`, `registry-url`, `npm publish --access public` |
 | `.github/workflows/auto-release.yml` | ✅ | Manual-only; both authorization inputs default false and must be enabled to create tags/releases or dispatch `publish.yml` |
 | Trusted Publishing docs | ✅ | No `NPM_TOKEN`; workflow filename documented |
-| npm published version | ✅ | Package version: `0.4.14`; latest published to npm: `0.4.12` |
+| npm published version | ✅ | Package version: `0.4.15`; latest published to npm: `0.4.12` |
 
 ## Test inventory
 
@@ -43,9 +43,10 @@ Compatibility verification for `pi-sticky-model@0.4.14` with Pi SDK 1.6.0.
 | `tests/extension-hooks.test.mjs` | 27 | `model_select`, `thinking_level_select`, `session_start`, `session_shutdown` hooks, including thinking-level status text, keyed resume isolation, thinking-only fork inheritance, missing-model, failed/rejected retry, reload, and in-memory-session cases |
 | `tests/sticky-model.test.mjs` | 22 | `set/get/clear`, per-session isolation/copy (including inherited and non-enumerable refs), corrupt or rebuilt `globalThis` state guards, and a round-trip over the SDK-derived thinking-level list |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 9 | Positive and deliberately missing RPC response assertions, temporary report storage, path redaction, and committed-report manifest-drift guard |
+| `tests/package-peers.test.mjs` | 4 | `peerDependencies` derived from shipped-file imports: no peer without a shipped import, and no shipped `@earendil-works/*` import without a peer; plus the smoke SDK pins and `typebox` staying in `devDependencies` |
 | `tests/release-protection.test.mjs` | 4 | Manual-only auto-release trigger, default-off authorization gates, and stable-tag baseline selection |
 | `tests/ci-workflow.test.mjs` | 3 | CI installs no toolchain the package scripts do not invoke, `npm run ci` stays the entry point, and the Node major matches this document |
-| **Total** | **81** | **81 pass, 0 fail** |
+| **Total** | **85** | **85 pass, 0 fail** |
 
 ### Coverage gaps (non-trivial)
 

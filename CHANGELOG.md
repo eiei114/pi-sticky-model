@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.4.15] - 2026-12-07
+
+### Changed
+
+- Drop `@earendil-works/pi-ai`, `@earendil-works/pi-tui` and `typebox` from `peerDependencies`: no shipped file imports them, so `pi install` no longer reports unmet peers for this extension. The four Pi SDK pins and `typebox` stay in `devDependencies` for the smoke.
+
+### Added
+
+- Guard test deriving both sides from source: every peer dependency must be imported by a file listed in `package.json` `files`, and every shipped `@earendil-works/*` import must have a matching peer dependency.
+
 ## [0.4.14] - 2026-12-07
 
 ### Changed
