@@ -3,15 +3,27 @@ import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
 const GLOBAL_KEY = "__pi_sticky_model";
 const DEFAULT_SESSION_KEY = "__default__";
 
-const THINKING_LEVELS = new Set<ThinkingLevel>([
-  "off",
-  "minimal",
-  "low",
-  "medium",
-  "high",
-  "xhigh",
-  "max",
-]);
+/**
+ * Exhaustiveness map over the SDK's ThinkingLevel union: adding a level to the
+ * SDK type makes this a type error until it is listed here, so the accept-list
+ * cannot silently fall behind the SDK vocabulary.
+ */
+const THINKING_LEVEL_MAP = {
+  off: true,
+  minimal: true,
+  low: true,
+  medium: true,
+  high: true,
+  xhigh: true,
+  max: true,
+} satisfies Record<ThinkingLevel, true>;
+
+/** Runtime accept-list derived from the exhaustiveness map's keys. */
+export const THINKING_LEVELS: readonly ThinkingLevel[] = Object.keys(
+  THINKING_LEVEL_MAP
+) as ThinkingLevel[];
+
+const THINKING_LEVEL_SET = new Set<string>(THINKING_LEVELS);
 
 export interface StickyModelRef {
   provider: string;
@@ -39,7 +51,7 @@ function isValidStickyModelRef(value: unknown): value is StickyModelRef {
     typeof ref.model === "string" &&
     ref.model.length > 0 &&
     (thinkingLevel === undefined ||
-      (typeof thinkingLevel === "string" && THINKING_LEVELS.has(thinkingLevel as ThinkingLevel)))
+      (typeof thinkingLevel === "string" && THINKING_LEVEL_SET.has(thinkingLevel)))
   );
 }
 

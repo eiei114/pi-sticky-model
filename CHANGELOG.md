@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.4.14] - 2026-12-07
+
+### Changed
+
+- Derive the accepted thinking-level list from the SDK `ThinkingLevel` type via an exhaustiveness map, so an SDK level addition fails typecheck instead of silently dropping a stored ref; add a round-trip test over the derived list.
+
 ## [0.4.13] - 2026-11-17
 
 ### Changed

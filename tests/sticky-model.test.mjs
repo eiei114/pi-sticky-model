@@ -7,6 +7,7 @@ const {
   clearStickyModel,
   copyStickyModel,
   __resetWarnedOnce,
+  THINKING_LEVELS,
 } =
   await import("../lib/sticky-model.ts");
 
@@ -107,6 +108,30 @@ test("getStickyModel returns undefined for an invalid thinking level", () => {
     thinkingLevel: "ultra",
   });
   assert.equal(getStickyModel(), undefined);
+});
+
+test("every derived thinking level round-trips and a level outside the list stays corrupt", () => {
+  assert.ok(THINKING_LEVELS.length > 0);
+  for (const level of THINKING_LEVELS) {
+    const ref = { provider: "openai", model: "gpt-5.4", thinkingLevel: level };
+    setStickyModel(ref);
+    assert.deepEqual(getStickyModel(), ref, `thinking level "${level}" must round-trip`);
+  }
+
+  const outside = "ultra";
+  assert.equal(THINKING_LEVELS.includes(outside), false);
+  const warnings = [];
+  const origWarn = console.warn;
+  console.warn = (msg) => warnings.push(msg);
+  try {
+    setRawDefault({ provider: "openai", model: "gpt-5.4", thinkingLevel: outside });
+    assert.equal(getStickyModel(), undefined);
+    assert.equal(getStickyModel(), undefined);
+    assert.equal(warnings.length, 1);
+    assert.match(warnings[0], /Ignoring corrupt StickyModelRef/);
+  } finally {
+    console.warn = origWarn;
+  }
 });
 
 test("getStickyModel returns valid ref after corrupt state is replaced", () => {
