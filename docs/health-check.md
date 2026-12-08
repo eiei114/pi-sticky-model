@@ -22,7 +22,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
 | Check | Status | Notes |
 |-------|--------|-------|
 | `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24 with `cache: npm`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 85 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
+| Local `npm run ci` | ✅ | typecheck + 87 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -44,9 +44,9 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
 | `tests/sticky-model.test.mjs` | 22 | `set/get/clear`, per-session isolation/copy (including inherited and non-enumerable refs), corrupt or rebuilt `globalThis` state guards, and a round-trip over the SDK-derived thinking-level list |
 | `tests/pi-sdk-smoke-contract.test.mjs` | 9 | Positive and deliberately missing RPC response assertions, temporary report storage, path redaction, and committed-report manifest-drift guard |
 | `tests/package-peers.test.mjs` | 4 | `peerDependencies` derived from shipped-file imports: no peer without a shipped import, and no shipped `@earendil-works/*` import without a peer; plus the smoke SDK pins and `typebox` staying in `devDependencies` |
-| `tests/release-protection.test.mjs` | 4 | Manual-only auto-release trigger, default-off authorization gates, and stable-tag baseline selection |
+| `tests/release-protection.test.mjs` | 6 | Manual-only auto-release trigger, default-off authorization gates, stable-tag baseline selection, release-doc contract, and the `github-actions[bot]` double-publish guard |
 | `tests/ci-workflow.test.mjs` | 3 | CI installs no toolchain the package scripts do not invoke, `npm run ci` stays the entry point, and the Node major matches this document |
-| **Total** | **85** | **85 pass, 0 fail** |
+| **Total** | **87** | **87 pass, 0 fail** |
 
 ### Coverage gaps (non-trivial)
 
