@@ -1,6 +1,6 @@
 # Maintenance health check (2026-W45)
 
-Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
+Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
 
 ## Package completeness (pi-extension-template policy)
 
@@ -22,7 +22,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
 | Check | Status | Notes |
 |-------|--------|-------|
 | `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24 with `cache: npm`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 87 unit tests + actual Pi SDK 1.6.0 smoke (5/5) + `pack:check` pass |
+| Local `npm run ci` | ✅ | typecheck + 87 unit tests + actual Pi SDK 1.7.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -63,7 +63,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.6.0.
 
 ## Behavioral change policy
 
-This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.6.0. The 1.6.0 breaking change (`Component.render()` returning `readonly string[]`) does not apply: the extension registers no custom TUI component and only uses `ctx.ui.setStatus`/`ctx.ui.notify`, and the actual Pi host smoke verifies its session lifecycle behavior.
+This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.7.0. The 1.7.0 breaking change (install telemetry removal: `/api/report-install`, `SettingsManager.getEnableInstallTelemetry()`/`setEnableInstallTelemetry()`, `PI_TELEMETRY`) does not apply: no shipped file references those APIs (the only SDK imports are `type { ExtensionAPI }` in `extensions/index.ts` and `type { ThinkingLevel }` in `lib/sticky-model.ts`), and the actual Pi host smoke passes `extension_load` and `host_shell` (5/5 cases, 0 unhandled errors, 0 extension load errors) against the pinned 1.7.0 CLI. The added OSC 7577 Program Resume Protocol is host-terminal behavior the extension neither emits nor consumes.
 
 ## Resolved follow-ups (since W32)
 
