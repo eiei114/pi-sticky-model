@@ -38,11 +38,19 @@ test("release doc states the manual-only contract the workflows enforce", () => 
   assert.match(releaseDoc, /`\.github\/workflows\/auto-release\.yml` is manual-only/);
 
   // Input names come from the workflow's workflow_dispatch inputs, so the doc
-  // must keep naming whichever inputs the workflow actually declares.
-  const inputNames = [...workflow.matchAll(/^ {6}(\w+):$/gm)].map((match) => match[1]).sort();
+  // must keep naming whichever inputs the workflow actually declares. Each
+  // default: false is read from that input's own block, so switching one input
+  // to default: true cannot hide behind the other input's default.
+  const dispatchSection = workflow.split(/^ {2}workflow_dispatch:$/m)[1]?.split(/^\S/m)[0] ?? "";
+  const inputNames = [...dispatchSection.matchAll(/^ {6}(\w+):$/gm)].map((match) => match[1]).sort();
   assert.deepEqual(inputNames, ["package_publish_expected", "release_allowed"]);
   for (const name of inputNames) {
-    assert.match(workflow, new RegExp(`${name}:[\\s\\S]*?default: false`));
+    const start = dispatchSection.search(new RegExp(`^ {6}${name}:$`, "m"));
+    assert.ok(start >= 0, `auto-release.yml workflow_dispatch must declare the ${name} input`);
+    const remainder = dispatchSection.slice(start + 1);
+    const nextInput = remainder.search(/^ {6}\w+:$/m);
+    const inputBlock = nextInput === -1 ? remainder : remainder.slice(0, nextInput);
+    assert.match(inputBlock, /^ {8}default: false$/m, `${name} must default to false in its own input block`);
     assert.ok(releaseDoc.includes(`\`${name}\``), `docs/release.md must name the ${name} input`);
   }
   assert.match(releaseDoc, /Both inputs default to `false`, and the job is skipped unless both are enabled/);
