@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 This project follows semantic versioning.
 
+## [0.4.16] - 2026-12-29
+
+### Changed
+
+- Pin Pi SDK development dependencies to 1.10.0 and refresh the health-check baseline, README install pin, and Pi SDK verification report.
+
 ## [0.4.15] - 2026-12-07
 
 ### Changed

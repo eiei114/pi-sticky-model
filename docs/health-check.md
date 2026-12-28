@@ -1,6 +1,6 @@
 # Maintenance health check (2026-W45)
 
-Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
+Compatibility verification for `pi-sticky-model@0.4.16` with Pi SDK 1.10.0.
 
 ## Package completeness (pi-extension-template policy)
 
@@ -10,7 +10,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
 | `CODE_OF_CONDUCT.md` | ✅ | Contributor Covenant reference |
 | `CONTRIBUTING.md` | ✅ | Dev flow, `npm run ci`, release notes |
 | `LICENSE` | ✅ | MIT |
-| `CHANGELOG.md` | ✅ | Entries through 0.4.15 |
+| `CHANGELOG.md` | ✅ | Entries through 0.4.16 |
 | README badges | ✅ | Discord, CI, Publish, npm version/downloads, License, Pi package, Trusted Publishing |
 | `docs/release.md` | ✅ | Trusted Publishing + explicitly authorized manual release documented |
 | `package.json` `files` | ✅ | `extensions/`, `lib/`, README, LICENSE, CHANGELOG only |
@@ -22,7 +22,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
 | Check | Status | Notes |
 |-------|--------|-------|
 | `.github/workflows/ci.yml` | ✅ | `ubuntu-latest`, Node 24 with `cache: npm`, `npm ci` + `npm run ci` |
-| Local `npm run ci` | ✅ | typecheck + 87 unit tests + actual Pi SDK 1.7.0 smoke (5/5) + `pack:check` pass |
+| Local `npm run ci` | ✅ | typecheck + 87 unit tests + actual Pi SDK 1.10.0 smoke (5/5) + `pack:check` pass |
 | Latest main CI (GitHub) | ✅ | Green after 0.4.2 patch release (PR #52) |
 | PR CI on recent merges | ✅ | Dependabot (#51), TypeScript 7 (#50), and maintenance PRs green before merge |
 
@@ -33,7 +33,7 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
 | `.github/workflows/publish.yml` | ✅ | `id-token: write`, `registry-url`, `npm publish --access public` |
 | `.github/workflows/auto-release.yml` | ✅ | Manual-only; both authorization inputs default false and must be enabled to create tags/releases or dispatch `publish.yml` |
 | Trusted Publishing docs | ✅ | No `NPM_TOKEN`; workflow filename documented |
-| npm published version | ✅ | Package version: `0.4.15`; latest published to npm: `0.4.12` |
+| npm published version | ✅ | Package version: `0.4.16`; latest published to npm: `0.4.12` |
 
 ## Test inventory
 
@@ -57,13 +57,13 @@ Compatibility verification for `pi-sticky-model@0.4.15` with Pi SDK 1.7.0.
 | Area | Status | Notes |
 |------|--------|-------|
 | README vs behavior | ✅ | Features match extension code (model + thinking level, session-scoped) |
-| README install pins | ✅ | Example uses `@0.4.13` (guarded by smoke test) |
+| README install pins | ✅ | Example uses `@0.4.16` (guarded by smoke test) |
 | `docs/release.md` vs workflows | ✅ | Manual-only, explicitly authorized auto-release path documented |
 | Code comments | ✅ | Extension entrypoint documents event intent |
 
 ## Behavioral change policy
 
-This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.7.0. The 1.7.0 breaking change (install telemetry removal: `/api/report-install`, `SettingsManager.getEnableInstallTelemetry()`/`setEnableInstallTelemetry()`, `PI_TELEMETRY`) does not apply: no shipped file references those APIs (the only SDK imports are `type { ExtensionAPI }` in `extensions/index.ts` and `type { ThinkingLevel }` in `lib/sticky-model.ts`), and the actual Pi host smoke passes `extension_load` and `host_shell` (5/5 cases, 0 unhandled errors, 0 extension load errors) against the pinned 1.7.0 CLI. The added OSC 7577 Program Resume Protocol is host-terminal behavior the extension neither emits nor consumes.
+This update preserves public behavior while verifying the existing session lifecycle hooks against Pi 1.10.0. The breaking changes between 1.7.0 and 1.10.0 do not apply: the 1.8.0 `getShellConfig()` environment transport change, `SessionManager.open()` default session directory change and OpenRouter image API rename, and the 1.10.0 codemode `reachesTools` change concern host internals or codemode rather than this extension. No shipped file references those APIs (the only SDK imports are `type { ExtensionAPI }` in `extensions/index.ts` and `type { ThinkingLevel }` in `lib/sticky-model.ts`), and the actual Pi host smoke passes `extension_load` and `host_shell` (5/5 cases, 0 unhandled errors, 0 extension load errors) against the pinned 1.10.0 CLI.
 
 ## Resolved follow-ups (since W32)
 
